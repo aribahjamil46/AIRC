@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+
+<div class="shell" style="max-width: 560px;">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin Console</span>
+      <h1>Add applicant</h1>
+      <p class="sub">A secure password is generated automatically — you'll see it once, right after creating the account.</p>
+    </div>
+  </div>
+
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <div class="panel">
+    <div class="panel-body">
+      <form action="/admin/add-applicant" method="POST">
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="e.g. Ayesha Khan" required autofocus>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="applicant@example.com" required>
+        </div>
+        <div class="field">
+          <label for="track">Track <span style="color:var(--text-faint); font-weight:400;">(optional)</span></label>
+          <input type="text" id="track" name="track" placeholder="e.g. AI/ML & Data Science">
+        </div>
+        <button type="submit" class="btn-primary">Create account</button>
+      </form>
+    </div>
+  </div>
+
+  <p style="margin-top:16px;"><a href="/admin" class="btn-ghost" style="display:inline-block;">← Back to overview</a></p>
+</div>
+
+<%- include('partials/footer') %>

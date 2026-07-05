@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="terminal-header">
+      <span class="term-dot r"></span>
+      <span class="term-dot y"></span>
+      <span class="term-dot g"></span>
+      <span class="term-title">airc-interns / access</span>
+    </div>
+    <div class="login-panel">
+      <div class="login-logos">
+        <img src="/images/aist-logo.png" alt="AIST">
+        <span class="sep">×</span>
+        <img src="/images/softbank-logo.png" alt="SoftBank">
+      </div>
+
+      <div class="login-heading">
+        <span class="eyebrow">Internship Portal</span>
+        <h1>Sign in to your account</h1>
+        <p>Use the credentials provided by the program admin.</p>
+      </div>
+
+      <% if (error && error.length) { %>
+        <div class="alert alert-error">⚠ <%= error[0] %></div>
+      <% } %>
+
+      <form action="/login" method="POST">
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-primary">Sign in</button>
+      </form>
+
+      <p class="login-footer-note">Don't have login details yet? Contact your program admin.</p>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

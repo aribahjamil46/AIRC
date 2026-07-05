@@ -1,0 +1,132 @@
+<%- include('partials/header') %>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Applicant Console</span>
+      <h1>Welcome, <%= currentUser.name.split(' ')[0] %></h1>
+      <p class="sub"><%= currentUser.track || 'AIRC Internship Program' %></p>
+    </div>
+  </div>
+
+  <% if (success && success.length) { %>
+    <div class="alert alert-success">✓ <%= success[0] %></div>
+  <% } %>
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="label">Name</span>
+      <div class="value" style="font-size:18px;"><%= currentUser.name %></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Email</span>
+      <div class="value mono" style="font-size:15px;"><%= currentUser.email %></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Tasks Completed</span>
+      <div class="value mono"><%= completedTasks %> <small>/ <%= totalTasks %></small></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Pending</span>
+      <div class="value mono" style="color: <%= (totalTasks - completedTasks) > 0 ? 'var(--signal)' : 'var(--text)' %>;">
+        <%= totalTasks - completedTasks %>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>My tasks</h3>
+      <span class="count"><%= totalTasks %> assigned</span>
+    </div>
+    <div class="panel-body">
+      <% if (tasks.length === 0) { %>
+        <div class="empty-state">
+          <div class="icon">🗂</div>
+          <p>No tasks assigned yet. Check back soon, or ask your program admin.</p>
+        </div>
+      <% } else { %>
+        <% tasks.forEach(function(t) { %>
+          <div class="task-card">
+            <div class="task-card-head">
+              <h4><%= t.title %></h4>
+              <% if (t.due_date) { %>
+                <span class="task-due">DUE <%= new Date(t.due_date).toLocaleDateString('en-US', { month:'short', day:'numeric' }) %></span>
+              <% } %>
+            </div>
+            <% if (t.description) { %><div class="task-desc"><%= t.description %></div><% } %>
+
+            <% if (t.assignment_status === 'submitted') { %>
+              <span class="status-badge <%= t.reviewed_at ? 'reviewed' : 'submitted' %>">
+                <%= t.reviewed_at ? 'Reviewed' : 'Submitted · awaiting review' %>
+              </span>
+              <div class="task-submitted-file">
+                <span>📦 <%= t.original_filename %> · <%= (t.file_size / (1024*1024)).toFixed(2) %> MB</span>
+                <a href="/submission/<%= t.submission_id %>/download" class="btn-small">Download</a>
+              </div>
+              <% if (t.note) { %><div class="log-note" style="margin-top:6px;">"<%= t.note %>"</div><% } %>
+
+              <% if (t.reviewed_at) { %>
+                <div class="task-feedback">
+                  <div class="tf-label">
+                    <span>Admin feedback</span>
+                    <% if (t.rating) { %>
+                      <span class="stars"><%= '★'.repeat(t.rating) %><span class="empty"><%= '★'.repeat(5 - t.rating) %></span></span>
+                    <% } %>
+                  </div>
+                  <% if (t.admin_comment) { %>
+                    <div class="tf-comment"><%= t.admin_comment %></div>
+                  <% } else { %>
+                    <div class="tf-comment" style="color:var(--text-faint);">No written comment left.</div>
+                  <% } %>
+                </div>
+              <% } %>
+
+              <details style="margin-top:12px;">
+                <summary style="cursor:pointer; font-size:12.5px; color:var(--text-faint); font-family:var(--font-mono);">Resubmit a new version</summary>
+                <form action="/submit" method="POST" enctype="multipart/form-data" style="margin-top:12px;">
+                  <input type="hidden" name="task_id" value="<%= t.task_id %>">
+                  <div class="field">
+                    <div class="file-drop">
+                      <input type="file" name="zipfile" accept=".zip" required>
+                      <div class="fd-icon">📦</div>
+                      <div class="fd-text">Click or drop a new .zip file</div>
+                      <div class="fd-sub">MAX 100MB · .ZIP ONLY</div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <textarea name="note" placeholder="What changed in this version? (optional)"></textarea>
+                  </div>
+                  <button type="submit" class="btn-primary">Submit new version</button>
+                </form>
+              </details>
+
+            <% } else { %>
+              <span class="status-badge pending">Pending</span>
+              <form action="/submit" method="POST" enctype="multipart/form-data" style="margin-top:14px;">
+                <input type="hidden" name="task_id" value="<%= t.task_id %>">
+                <div class="field">
+                  <div class="file-drop">
+                    <input type="file" name="zipfile" accept=".zip" required>
+                    <div class="fd-icon">📦</div>
+                    <div class="fd-text">Click or drop your .zip file here</div>
+                    <div class="fd-sub">MAX 100MB · .ZIP ONLY</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <textarea name="note" placeholder="Anything you'd like to note about this submission? (optional)"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">Submit work</button>
+              </form>
+            <% } %>
+          </div>
+        <% }); %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

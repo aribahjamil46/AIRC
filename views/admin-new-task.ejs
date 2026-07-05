@@ -1,0 +1,71 @@
+<%- include('partials/header') %>
+
+<div class="shell" style="max-width: 640px;">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin Console</span>
+      <h1>New task</h1>
+      <p class="sub">Assign this task to one or more applicants — they'll see it on their dashboard immediately.</p>
+    </div>
+  </div>
+
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <div class="panel">
+    <div class="panel-body">
+      <form action="/admin/tasks" method="POST" id="taskForm">
+        <div class="field">
+          <label for="title">Task title</label>
+          <input type="text" id="title" name="title" placeholder="e.g. Build a YOLOv8 object detector demo" required autofocus>
+        </div>
+        <div class="field">
+          <label for="description">Description <span style="color:var(--text-faint); font-weight:400;">(optional)</span></label>
+          <textarea id="description" name="description" placeholder="What should the applicant do? Any requirements or deliverables?"></textarea>
+        </div>
+        <div class="field">
+          <label for="due_date">Due date <span style="color:var(--text-faint); font-weight:400;">(optional)</span></label>
+          <input type="date" id="due_date" name="due_date">
+        </div>
+
+        <div class="field">
+          <label>Assign to</label>
+          <% if (applicants.length === 0) { %>
+            <p style="font-size:13px; color:var(--text-faint);">No applicants yet — <a href="/admin/add-applicant" style="color:var(--signal);">add one first</a>.</p>
+          <% } else { %>
+            <div class="select-all-row">
+              <input type="checkbox" id="selectAll">
+              <label for="selectAll">Select all applicants</label>
+            </div>
+            <div class="checkbox-list">
+              <% applicants.forEach(function(a) { %>
+                <div class="checkbox-row">
+                  <input type="checkbox" name="applicant_ids" value="<%= a.id %>" id="app-<%= a.id %>" class="applicant-checkbox">
+                  <label for="app-<%= a.id %>" style="cursor:pointer; flex:1;">
+                    <%= a.name %> <span class="cr-email"><%= a.email %></span>
+                  </label>
+                </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+
+        <button type="submit" class="btn-primary" <%= applicants.length === 0 ? 'disabled' : '' %>>Create task</button>
+      </form>
+    </div>
+  </div>
+
+  <p style="margin-top:16px;"><a href="/admin/tasks" class="btn-ghost" style="display:inline-block;">← Back to tasks</a></p>
+</div>
+
+<script>
+  const selectAll = document.getElementById('selectAll');
+  if (selectAll) {
+    selectAll.addEventListener('change', () => {
+      document.querySelectorAll('.applicant-checkbox').forEach(cb => cb.checked = selectAll.checked);
+    });
+  }
+</script>
+
+<%- include('partials/footer') %>

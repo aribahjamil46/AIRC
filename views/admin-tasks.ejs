@@ -1,0 +1,64 @@
+<%- include('partials/header') %>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin Console</span>
+      <h1>Tasks</h1>
+      <p class="sub">Create tasks and assign them to one or more applicants.</p>
+    </div>
+    <a href="/admin/tasks/new" class="btn-secondary">+ New task</a>
+  </div>
+
+  <% if (success && success.length) { %>
+    <div class="alert alert-success">✓ <%= success[0] %></div>
+  <% } %>
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>All tasks</h3>
+      <span class="count"><%= tasks.length %> total</span>
+    </div>
+
+    <% if (tasks.length === 0) { %>
+      <div class="empty-state">
+        <div class="icon">🗂</div>
+        <p>No tasks created yet.</p>
+      </div>
+    <% } else { %>
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Due</th>
+            <th>Assigned</th>
+            <th>Submitted</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% tasks.forEach(function(t) { %>
+            <tr>
+              <td class="applicant-name"><%= t.title %></td>
+              <td class="mono" style="font-size:12.5px; color:var(--text-muted);">
+                <% if (t.due_date) { %><%= new Date(t.due_date).toLocaleDateString('en-US', { month:'short', day:'numeric' }) %><% } else { %><span style="color:var(--text-faint);">—</span><% } %>
+              </td>
+              <td class="mono"><%= t.assigned_count %></td>
+              <td class="mono" style="color: <%= t.submitted_count > 0 ? 'var(--ok)' : 'var(--text-faint)' %>;"><%= t.submitted_count || 0 %></td>
+              <td>
+                <div class="row-actions">
+                  <a href="/admin/tasks/<%= t.id %>" class="btn-small">View</a>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

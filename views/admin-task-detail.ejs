@@ -1,0 +1,81 @@
+<%- include('partials/header') %>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin Console / Task</span>
+      <h1><%= task.title %></h1>
+      <p class="sub">
+        <% if (task.due_date) { %>Due <%= new Date(task.due_date).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) %> · <% } %>
+        <%= assignments.length %> applicant<%= assignments.length === 1 ? '' : 's' %> assigned
+      </p>
+    </div>
+    <form action="/admin/tasks/<%= task.id %>/delete" method="POST"
+          onsubmit="return confirm('Delete this task for everyone it was assigned to? Submissions will be kept but unlinked.');">
+      <button type="submit" class="btn-danger-small">Delete task</button>
+    </form>
+  </div>
+
+  <% if (success && success.length) { %>
+    <div class="alert alert-success">✓ <%= success[0] %></div>
+  <% } %>
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <% if (task.description) { %>
+    <div class="panel" style="margin-bottom:20px;">
+      <div class="panel-body">
+        <span class="label" style="font-family:var(--font-mono); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; display:block; margin-bottom:8px;">Description</span>
+        <p style="font-size:13.5px; color:var(--text); line-height:1.6;"><%= task.description %></p>
+      </div>
+    </div>
+  <% } %>
+
+  <% assignments.forEach(function(a) { %>
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-head">
+        <div>
+          <h3><%= a.name %></h3>
+          <span class="applicant-email"><%= a.email %></span>
+        </div>
+        <span class="status-badge <%= a.assignment_status === 'submitted' ? (a.reviewed_at ? 'reviewed' : 'submitted') : 'pending' %>">
+          <%= a.assignment_status === 'submitted' ? (a.reviewed_at ? 'Reviewed' : 'Submitted') : 'Pending' %>
+        </span>
+      </div>
+      <div class="panel-body">
+        <% if (a.assignment_status !== 'submitted') { %>
+          <p style="font-size:13px; color:var(--text-faint);">No submission yet.</p>
+        <% } else { %>
+          <div class="task-submitted-file" style="margin-top:0;">
+            <span>📦 <%= a.original_filename %> · <%= (a.file_size / (1024*1024)).toFixed(2) %> MB · <%= new Date(a.submitted_at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) %></span>
+            <a href="/admin/submission/<%= a.submission_id %>/download" class="btn-small">Download</a>
+          </div>
+          <% if (a.note) { %><div class="log-note" style="margin-top:8px;">"<%= a.note %>"</div><% } %>
+
+          <form action="/admin/submission/<%= a.submission_id %>/review" method="POST" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border-soft);">
+            <input type="hidden" name="redirect_to" value="/admin/tasks/<%= task.id %>">
+            <div class="field">
+              <label>Rating</label>
+              <div class="rating-select">
+                <% [5,4,3,2,1].forEach(function(n) { %>
+                  <input type="radio" name="rating" value="<%= n %>" id="r<%= n %>-<%= a.submission_id %>" <%= a.rating === n ? 'checked' : '' %>>
+                  <label for="r<%= n %>-<%= a.submission_id %>">★</label>
+                <% }); %>
+              </div>
+            </div>
+            <div class="field">
+              <label for="comment-<%= a.submission_id %>">Comment</label>
+              <textarea name="comment" id="comment-<%= a.submission_id %>" placeholder="Feedback on this submission..."><%= a.admin_comment || '' %></textarea>
+            </div>
+            <button type="submit" class="btn-secondary"><%= a.reviewed_at ? 'Update review' : 'Save review' %></button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  <% }); %>
+
+  <p style="margin-top:8px;"><a href="/admin/tasks" class="btn-ghost" style="display:inline-block;">← Back to tasks</a></p>
+</div>
+
+<%- include('partials/footer') %>

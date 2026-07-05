@@ -1,0 +1,114 @@
+<%- include('partials/header') %>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin Console</span>
+      <h1>Cohort Overview</h1>
+      <p class="sub">AIRC Internship Program — AIST × SoftBank</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="/admin/tasks/new" class="btn-secondary">+ New task</a>
+      <a href="/admin/add-applicant" class="btn-secondary">+ Add applicant</a>
+    </div>
+  </div>
+
+  <% if (success && success.length) { %>
+    <div class="alert alert-success">✓ <%= success[0] %></div>
+  <% } %>
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <% if (newCredentials) { %>
+    <div class="credentials-box">
+      <span class="cb-title">New account created — copy these now</span>
+      <div class="cred-row"><span class="cr-label">Name</span><span class="cr-value"><%= newCredentials.name %></span></div>
+      <div class="cred-row"><span class="cr-label">Email</span><span class="cr-value"><%= newCredentials.email %></span></div>
+      <div class="cred-row"><span class="cr-label">Password</span><span class="cr-value"><%= newCredentials.password %></span></div>
+      <p class="cb-note">This password is shown once and isn't stored anywhere retrievable — share it with the applicant now, then use "reset" later if it's lost.</p>
+    </div>
+  <% } %>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="label">Applicants</span>
+      <div class="value mono"><%= totalApplicants %></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Total Submissions</span>
+      <div class="value mono"><%= totalSubmissions %></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Avg. Tasks / Applicant</span>
+      <div class="value mono"><%= totalApplicants ? (totalSubmissions / totalApplicants).toFixed(1) : '0.0' %></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Roster</h3>
+      <span class="count"><%= totalApplicants %> applicants</span>
+    </div>
+
+    <% if (applicants.length === 0) { %>
+      <div class="empty-state">
+        <div class="icon">👥</div>
+        <p>No applicants yet. Add your first one to get started.</p>
+      </div>
+    <% } else { %>
+      <table class="roster-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Track</th>
+            <th>Submissions</th>
+            <th>Rating</th>
+            <th>Attendance</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% applicants.forEach(function(a) { %>
+            <tr>
+              <td class="applicant-name"><%= a.name %></td>
+              <td class="applicant-email"><%= a.email %></td>
+              <td>
+                <% if (a.track) { %><span class="applicant-track"><%= a.track %></span><% } else { %>
+                  <span style="color:var(--text-faint); font-size:12px;">—</span>
+                <% } %>
+              </td>
+              <td>
+                <span class="task-count-badge" style="color: <%= a.task_count > 0 ? 'var(--ok)' : 'var(--text-faint)' %>;">
+                  <%= a.task_count %>
+                </span>
+              </td>
+              <td>
+                <% if (a.overall_rating) { %>
+                  <span class="mono" style="font-size:13px; color:var(--signal);"><%= a.overall_rating %> / 5</span>
+                <% } else { %>
+                  <span style="color:var(--text-faint); font-size:12px;">—</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (a.attendance_pct !== null) { %>
+                  <span class="mono" style="font-size:13px;"><%= a.attendance_pct %>%</span>
+                <% } else { %>
+                  <span style="color:var(--text-faint); font-size:12px;">—</span>
+                <% } %>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a href="/admin/applicant/<%= a.id %>" class="btn-small">View</a>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

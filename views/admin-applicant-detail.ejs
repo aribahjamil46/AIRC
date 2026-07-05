@@ -1,0 +1,139 @@
+<%- include('partials/header') %>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Admin Console / Applicant</span>
+      <h1><%= applicant.name %></h1>
+      <p class="sub"><%= applicant.email %><% if (applicant.track) { %> · <%= applicant.track %><% } %></p>
+    </div>
+    <form action="/admin/applicant/<%= applicant.id %>/delete" method="POST"
+          onsubmit="return confirm('Remove this applicant and all their submissions? This cannot be undone.');">
+      <button type="submit" class="btn-danger-small">Remove applicant</button>
+    </form>
+  </div>
+
+  <% if (success && success.length) { %>
+    <div class="alert alert-success">✓ <%= success[0] %></div>
+  <% } %>
+  <% if (error && error.length) { %>
+    <div class="alert alert-error">⚠ <%= error[0] %></div>
+  <% } %>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="label">Submissions</span>
+      <div class="value mono"><%= submissions.length %></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Overall Rating</span>
+      <div class="value mono" style="color:<%= overallRating ? 'var(--signal)' : 'var(--text-faint)' %>;">
+        <%= overallRating || '—' %><% if (overallRating) { %><small>/ 5</small><% } %>
+      </div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Attendance</span>
+      <div class="value mono"><%= attendancePct !== null ? attendancePct + '%' : '—' %></div>
+    </div>
+    <div class="stat-card">
+      <span class="label">Joined</span>
+      <div class="value mono" style="font-size:16px;"><%= new Date(applicant.created_at).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) %></div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; align-items:start; margin-bottom:20px;">
+    <!-- Assigned tasks -->
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Assigned tasks</h3>
+        <span class="count"><%= assignedTasks.length %> total</span>
+      </div>
+      <% if (assignedTasks.length === 0) { %>
+        <div class="empty-state"><p>No tasks assigned yet.</p></div>
+      <% } else { %>
+        <div class="log-list">
+          <% assignedTasks.forEach(function(t) { %>
+            <div class="log-entry">
+              <span class="log-dot" style="background: <%= t.assignment_status === 'submitted' ? 'var(--ok)' : 'var(--idle)' %>;"></span>
+              <div class="log-main">
+                <div class="log-file"><a href="/admin/tasks/<%= t.id %>" style="color:var(--text);"><%= t.title %></a></div>
+                <div class="log-meta">
+                  <% if (t.due_date) { %>Due <%= new Date(t.due_date).toLocaleDateString('en-US', { month:'short', day:'numeric' }) %> · <% } %>
+                  <%= t.assignment_status %>
+                </div>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Attendance history -->
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Attendance</h3>
+        <span class="count"><%= attendanceMarked %> days marked</span>
+      </div>
+      <div class="panel-body">
+        <% if (attendance.length === 0) { %>
+          <p style="font-size:13px; color:var(--text-faint);">No attendance marked yet.</p>
+        <% } else { %>
+          <div class="attendance-strip">
+            <% attendance.slice().reverse().forEach(function(a) { %>
+              <div class="attendance-chip <%= a.status %>" title="<%= new Date(a.date).toDateString() %> — <%= a.status %>">
+                <%= new Date(a.date).getDate() %>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+        <p style="margin-top:14px;"><a href="/admin/attendance" class="btn-small">Go to attendance register →</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Submission history</h3>
+      <span class="count"><%= submissions.length %> total</span>
+    </div>
+    <% if (submissions.length === 0) { %>
+      <div class="empty-state">
+        <div class="icon">🗂</div>
+        <p>This applicant hasn't submitted anything yet.</p>
+      </div>
+    <% } else { %>
+      <div class="log-list">
+        <% submissions.forEach(function(s) { %>
+          <div class="log-entry" style="align-items:flex-start;">
+            <span class="log-dot" style="margin-top:5px;"></span>
+            <div class="log-main">
+              <div class="log-file">
+                <%= s.original_filename %>
+                <% if (s.task_title) { %><span style="color:var(--text-faint); font-weight:400;"> — <%= s.task_title %></span><% } %>
+              </div>
+              <div class="log-meta"><%= (s.file_size / (1024*1024)).toFixed(2) %> MB</div>
+              <% if (s.note) { %><div class="log-note">"<%= s.note %>"</div><% } %>
+              <% if (s.rating || s.admin_comment) { %>
+                <div class="task-feedback" style="margin-top:8px;">
+                  <div class="tf-label">
+                    <span>Your review</span>
+                    <% if (s.rating) { %><span class="stars"><%= '★'.repeat(s.rating) %><span class="empty"><%= '★'.repeat(5 - s.rating) %></span></span><% } %>
+                  </div>
+                  <% if (s.admin_comment) { %><div class="tf-comment"><%= s.admin_comment %></div><% } %>
+                </div>
+              <% } %>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+              <span class="log-time"><%= new Date(s.submitted_at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) %></span>
+              <a href="/admin/submission/<%= s.id %>/download" class="btn-small">Download</a>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+
+  <p style="margin-top:16px;"><a href="/admin" class="btn-ghost" style="display:inline-block;">← Back to overview</a></p>
+</div>
+
+<%- include('partials/footer') %>

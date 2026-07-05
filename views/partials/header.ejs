@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — AIRC Interns</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<% if (typeof currentUser !== 'undefined' && currentUser) { %>
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-name"><span>AIRC</span> Interns</div>
+      <nav class="topnav">
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/admin">Overview</a>
+          <a href="/admin/tasks">Tasks</a>
+          <a href="/admin/attendance">Attendance</a>
+        <% } else { %>
+          <a href="/dashboard">My Tasks</a>
+          <a href="/progress">Progress</a>
+        <% } %>
+        <a href="/message-from-lead">From the Lead</a>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="session-tag">
+        <span class="dot"></span>
+        <span><%= currentUser.name %> · <%= currentUser.role %></span>
+      </div>
+      <form action="/logout" method="POST" style="margin:0;">
+        <button type="submit" class="btn-ghost">Log out</button>
+      </form>
+    </div>
+  </div>
+<% } %>
